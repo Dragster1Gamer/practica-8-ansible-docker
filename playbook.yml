@@ -1,0 +1,41 @@
+---
+- name: Automatizar servidores Ubuntu con Ansible
+  hosts: servers
+  become: yes  # Usar sudo
+  vars:
+    ansible_ssh_pass: ansible  # Password para conexión (o usa --ask-pass al ejecutar)
+
+  tasks:
+    - name: Actualizar paquetes APT
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Crear usuario itla
+      user:
+        name: itla
+        state: present
+        shell: /bin/bash
+
+    - name: Crear carpeta app
+      file:
+        path: /home/ansible/app
+        state: directory
+        owner: ansible
+        group: ansible
+        mode: '0755'
+
+    - name: Crear archivo hola.txt en app
+      copy:
+        dest: /home/ansible/app/hola.txt
+        content: "¡Hola desde Ansible!"
+        owner: ansible
+        group: ansible
+        mode: '0644'
+
+    - name: Instalar paquetes cowsay y htop
+      apt:
+        name:
+          - cowsay
+          - htop
+        state: present
